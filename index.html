@@ -33,7 +33,7 @@ canvas{display:block}
   <p>مرحبًا بك في عالم الخيال المفتوح!<br>استكشف الجزر العائمة، اعبر الجسور، واجمع البلورات واكتشف أسرار الأماكن السحرية.</p>
   <p><b>W A S D</b> للحركة · <b>الماوس</b> لتوجيه الكاميرا<br><b>Shift</b> للجري · <b>Space</b> للقفز · <b>E</b> للتفاعل</p>
   <button id="startBtn">ابدأ الاستكشاف</button>
-  <p style="font-size:12px;color:#b9c8e8">يتطلب الاتصال بالإنترنت لتحميل مكتبة Three.js</p>
+  <p style="font-size:12px;color:#b9c8e8">لأفضل تشغيل: افتح الملف عبر Live Server أو localhost مع اتصال بالإنترنت.</p>
  </div>
 </div>
 <div id="hud">
@@ -48,7 +48,27 @@ canvas{display:block}
 </div>
 <div id="toast"></div>
 <script type="module">
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
+let THREE;
+try {
+  THREE = await import('https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js');
+} catch (firstError) {
+  try {
+    THREE = await import('https://unpkg.com/three@0.170.0/build/three.module.js');
+  } catch (secondError) {
+    const start = document.getElementById('start');
+    start.style.display = 'flex';
+    start.innerHTML = `
+      <div class="panel">
+        <h1>تعذر تحميل محرك العالم</h1>
+        <p>لم يتمكن المتصفح من تحميل مكتبة Three.js من مصدري التحميل.</p>
+        <p>جرّب تشغيل الملف عبر VS Code باستخدام إضافة Live Server، أو شغّل الأمر التالي داخل مجلد المشروع:</p>
+        <p dir="ltr"><b>py -m http.server 8000</b></p>
+        <p>ثم افتح <b dir="ltr">http://localhost:8000/fantasy-world-2-fixed.html</b></p>
+        <p style="font-size:12px;color:#b9c8e8">تأكد أيضًا أن المتصفح أو الشبكة لا تحجب jsDelivr و unpkg.</p>
+      </div>`;
+    throw secondError;
+  }
+}
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x829bd8);
