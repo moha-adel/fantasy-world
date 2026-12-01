@@ -1,382 +1,98 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Fantasy World 2.0 | عالم الخيال</title>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<meta name="color-scheme" content="dark" />
+<title>نيون سيتي 2099 | عالم افتراضي مستقبلي</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&family=Orbitron:wght@500;700&display=swap" rel="stylesheet">
 <style>
-*{box-sizing:border-box}
-html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101a35;color:#fff;font-family:Tahoma,Arial,sans-serif}
-canvas{display:block}
-#hud{position:fixed;inset:0;pointer-events:none;z-index:3}
-.topbar{position:absolute;top:16px;left:18px;right:18px;display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
-.brand,.stats,.help,.prompt{background:rgba(13,24,53,.76);border:1px solid #ffffff30;backdrop-filter:blur(9px);border-radius:13px;box-shadow:0 5px 24px #0002}
-.brand{padding:11px 15px;font-weight:bold;letter-spacing:.5px;color:#c9efff}
-.stats{padding:10px 14px;font-size:13px;line-height:1.8}
-.help{position:absolute;bottom:16px;right:16px;padding:10px 13px;font-size:12px;line-height:1.9;color:#e6edff}
-.prompt{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);padding:12px 18px;min-width:260px;text-align:center;font-size:14px;line-height:1.6}
-#minimap{position:absolute;top:84px;left:18px;width:150px;height:150px;border-radius:50%;border:2px solid #ffffff77;background:#102345cc;box-shadow:0 5px 22px #0004}
-#crosshair{position:absolute;left:50%;top:50%;width:5px;height:5px;border-radius:50%;background:#fff;box-shadow:0 0 8px #fff}
-#start{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;text-align:center;background:radial-gradient(ellipse at 50% 35%,#536caaee,#101832f5 75%);padding:20px}
-.panel{max-width:520px;padding:32px 28px;border:1px solid #ffffff35;border-radius:22px;background:#101b38b8;box-shadow:0 20px 70px #0006}
-.panel h1{font-size:clamp(29px,6vw,48px);margin:0 0 10px;color:#bdeaff}
-.panel p{line-height:1.9;color:#e5ebff}
-.panel button{border:0;border-radius:30px;padding:14px 38px;background:linear-gradient(90deg,#7868ed,#35bfe2);color:white;font-size:17px;font-weight:bold;cursor:pointer;margin-top:10px}
-#toast{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:8;max-width:min(85vw,420px);padding:18px 22px;text-align:center;line-height:1.8;border:1px solid #a9eaff77;border-radius:16px;background:#101b38ed;box-shadow:0 12px 50px #0008;display:none;pointer-events:none}
-@media(max-width:650px){.help{display:none}#minimap{width:105px;height:105px;top:75px}.stats{font-size:11px}.brand{font-size:12px;padding:9px}}
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html,body { width:100%; height:100%; overflow:hidden; background:#04050c; font-family:'Cairo',system-ui,sans-serif; color:#e8f4ff; }
+  canvas.game { position:fixed; inset:0; z-index:0; display:block; }
+  #vignette { position:fixed; inset:0; pointer-events:none; z-index:2; background:radial-gradient(ellipse at center, transparent 52%, rgba(2,4,12,.6) 100%); }
+  #crosshair { position:fixed; left:50%; top:50%; width:6px; height:6px; margin:-3px 0 0 -3px; border-radius:50%; background:rgba(190,245,255,.95); box-shadow:0 0 9px #00e5ff, 0 0 2px #fff; z-index:3; pointer-events:none; }
+  #prompt { position:fixed; left:50%; bottom:13%; transform:translateX(-50%); z-index:4; padding:10px 24px; border-radius:999px; background:rgba(6,12,24,.75); border:1px solid rgba(0,229,255,.55); box-shadow:0 0 18px rgba(0,229,255,.25), inset 0 0 12px rgba(0,229,255,.08); font-weight:700; font-size:17px; display:none; backdrop-filter:blur(4px); white-space:nowrap; }
+  #prompt b { color:#00f0ff; font-family:'Orbitron',monospace; margin-left:8px; }
+  #toast { position:fixed; left:50%; top:15%; transform:translateX(-50%) translateY(-10px); z-index:5; padding:9px 22px; border-radius:12px; background:rgba(6,12,24,.85); border:1px solid rgba(255,45,149,.55); box-shadow:0 0 16px rgba(255,45,149,.25); font-weight:700; font-size:16px; opacity:0; transition:all .3s; pointer-events:none; }
+  #toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+  #hint { position:fixed; top:14px; left:14px; z-index:4; font-size:13px; line-height:2; background:rgba(6,12,24,.55); border:1px solid rgba(120,180,255,.18); border-radius:12px; padding:8px 14px; backdrop-filter:blur(4px); }
+  kbd { font-family:'Orbitron',monospace; font-size:11px; background:#101a2e; border:1px solid #2b4a73; border-bottom-width:2px; border-radius:5px; padding:1px 7px; color:#9fe8ff; }
+  #minimap { position:fixed; top:14px; right:14px; z-index:4; width:170px; height:170px; border-radius:14px; border:1px solid rgba(0,229,255,.35); box-shadow:0 0 20px rgba(0,229,255,.15); background:#04060d; }
+  #fps { position:fixed; bottom:12px; left:14px; z-index:4; font-family:'Orbitron',monospace; font-size:12px; color:#7fa8d0; }
+  #muteBtn { position:fixed; top:196px; right:14px; z-index:6; width:42px; height:42px; border-radius:12px; background:rgba(6,12,24,.7); border:1px solid rgba(0,229,255,.4); color:#fff; font-size:18px; cursor:pointer; }
+  #muteBtn:hover { background:rgba(10,24,44,.85); }
+  #overlay { position:fixed; inset:0; z-index:10; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:16px; text-align:center; padding:24px; background:radial-gradient(ellipse at 50% 28%, rgba(12,22,50,.9), rgba(3,4,10,.97)); backdrop-filter:blur(3px); transition:opacity .4s; overflow-y:auto; }
+  #overlay.hidden { opacity:0; pointer-events:none; }
+  .title { font-size:clamp(46px, 9vw, 100px); font-weight:900; line-height:1.05; color:#fff; text-shadow:0 0 12px #00e5ff, 0 0 44px #00e5ff, 0 0 95px #0080ff; }
+  .title .pink { color:#ffd7f2; text-shadow:0 0 12px #ff2d95, 0 0 44px #ff2d95, 0 0 95px #ff2d95; }
+  .subtitle { font-family:'Orbitron',monospace; letter-spacing:7px; font-size:clamp(12px,2.4vw,18px); color:#8fd8ff; }
+  .desc { max-width:580px; font-size:17px; line-height:1.9; color:#cfe6ff; }
+  .controls { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:8px 22px; max-width:640px; width:100%; font-size:14px; color:#a9c8e8; text-align:right; }
+  #startBtn { font-family:'Cairo',sans-serif; font-size:22px; font-weight:900; color:#04121c; background:linear-gradient(90deg,#00f0ff,#37ffd6); border:none; border-radius:14px; padding:14px 56px; cursor:pointer; box-shadow:0 0 26px rgba(0,240,255,.55); transition:all .2s; }
+  #startBtn:hover { transform:translateY(-2px) scale(1.03); box-shadow:0 0 42px rgba(0,240,255,.85); }
+  .foot { font-size:13px; color:#7fa8d0; }
+  #touchUI { display:none; }
+  body.touch #touchUI { display:block; }
+  body.touch #hint { display:none; }
+  #joyBase { position:fixed; bottom:26px; left:26px; width:124px; height:124px; border-radius:50%; background:rgba(10,20,40,.4); border:1px solid rgba(0,229,255,.4); z-index:7; touch-action:none; }
+  #joyKnob { position:absolute; left:50%; top:50%; width:52px; height:52px; margin:-26px 0 0 -26px; border-radius:50%; background:rgba(0,229,255,.35); border:1px solid rgba(0,229,255,.7); }
+  .tbtn { position:fixed; z-index:7; width:66px; height:66px; border-radius:50%; background:rgba(10,20,40,.5); border:1px solid rgba(255,45,149,.6); color:#fff; font-size:24px; display:flex; align-items:center; justify-content:center; touch-action:none; user-select:none; -webkit-user-select:none; }
+  #btnE { bottom:112px; right:26px; }
+  #btnJump { bottom:26px; right:106px; border-color:rgba(0,229,255,.6); }
+  #lookHint { position:fixed; bottom:8px; right:14px; z-index:4; font-size:12px; color:#7fa8d0; display:none; }
+  body.touch #lookHint { display:block; }
 </style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "./vendor/three.module.js",
+    "three/addons/": "./vendor/addons/"
+  }
+}
+</script>
 </head>
 <body>
-<div id="start">
- <div class="panel">
-  <h1>✨ FANTASY WORLD</h1>
-  <p>مرحبًا بك في عالم الخيال المفتوح!<br>استكشف الجزر العائمة، اعبر الجسور، واجمع البلورات واكتشف أسرار الأماكن السحرية.</p>
-  <p><b>W A S D</b> للحركة · <b>الماوس</b> لتوجيه الكاميرا<br><b>Shift</b> للجري · <b>Space</b> للقفز · <b>E</b> للتفاعل</p>
-  <button id="startBtn">ابدأ الاستكشاف</button>
-  <p style="font-size:12px;color:#b9c8e8">لأفضل تشغيل: افتح الملف عبر Live Server أو localhost مع اتصال بالإنترنت.</p>
- </div>
-</div>
-<div id="hud">
- <div class="topbar">
-  <div class="brand">✨ FANTASY WORLD 2.0</div>
-  <div class="stats">💎 البلورات: <b id="crystalCount">0 / 8</b><br>🧭 الأماكن المكتشفة: <b id="placeCount">0 / 5</b></div>
- </div>
- <canvas id="minimap" width="220" height="220"></canvas>
- <div id="crosshair"></div>
- <div class="help">W A S D : الحركة<br>SHIFT : الجري<br>SPACE : القفز<br>E : التفاعل / جمع البلورات<br>الماوس : توجيه الكاميرا<br>ESC : تحرير الماوس</div>
- <div class="prompt" id="prompt">تحرك لاستكشاف العالم ✨</div>
-</div>
+
+<div id="vignette"></div>
+<div id="crosshair"></div>
+<div id="prompt"></div>
 <div id="toast"></div>
-<script type="module">
-let THREE;
-try {
-  THREE = await import('https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js');
-} catch (firstError) {
-  try {
-    THREE = await import('https://unpkg.com/three@0.170.0/build/three.module.js');
-  } catch (secondError) {
-    const start = document.getElementById('start');
-    start.style.display = 'flex';
-    start.innerHTML = `
-      <div class="panel">
-        <h1>تعذر تحميل محرك العالم</h1>
-        <p>لم يتمكن المتصفح من تحميل مكتبة Three.js من مصدري التحميل.</p>
-        <p>جرّب تشغيل الملف عبر VS Code باستخدام إضافة Live Server، أو شغّل الأمر التالي داخل مجلد المشروع:</p>
-        <p dir="ltr"><b>py -m http.server 8000</b></p>
-        <p>ثم افتح <b dir="ltr">http://localhost:8000/fantasy-world-2-fixed.html</b></p>
-        <p style="font-size:12px;color:#b9c8e8">تأكد أيضًا أن المتصفح أو الشبكة لا تحجب jsDelivr و unpkg.</p>
-      </div>`;
-    throw secondError;
-  }
-}
 
-const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x829bd8);
-scene.fog = new THREE.Fog(0x829bd8, 100, 260);
-const camera = new THREE.PerspectiveCamera(65, innerWidth/innerHeight, .1, 500);
-const renderer = new THREE.WebGLRenderer({antialias:true});
-renderer.setSize(innerWidth,innerHeight);
-renderer.setPixelRatio(Math.min(devicePixelRatio,2));
-renderer.shadowMap.enabled=true;
-renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-renderer.outputColorSpace=THREE.SRGBColorSpace;
-renderer.toneMapping=THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure=1.15;
-document.body.appendChild(renderer.domElement);
+<div id="hint">
+  <div><kbd>W A S D</kbd> المشي &nbsp; <kbd>Shift</kbd> جري</div>
+  <div><kbd>Space</kbd> قفز &nbsp; <kbd>E</kbd> تفاعل &nbsp; <kbd>M</kbd> صوت</div>
+</div>
 
-scene.add(new THREE.HemisphereLight(0xdceaff,0x34445a,2.0));
-const sun=new THREE.DirectionalLight(0xffedcf,2.7);
-sun.position.set(-45,75,35); sun.castShadow=true;
-sun.shadow.mapSize.set(2048,2048);
-sun.shadow.camera.left=-120; sun.shadow.camera.right=120;
-sun.shadow.camera.top=120; sun.shadow.camera.bottom=-120;
-scene.add(sun);
+<canvas id="minimap" width="170" height="170"></canvas>
+<button id="muteBtn" title="كتم / تشغيل الصوت (M)">🔊</button>
+<div id="fps"></div>
+<div id="lookHint">اسحب يمين الشاشة للنظر حولك 👉</div>
 
-const mat=(color,roughness=.85,extra={})=>new THREE.MeshStandardMaterial({color,roughness,...extra});
-const grass=mat(0x62ad72), darkGrass=mat(0x34785c), rock=mat(0x514e6b), stone=mat(0x77758e);
-const wood=mat(0x79503b), leafA=mat(0x26785e), leafB=mat(0x399b72);
-const gold=mat(0xe9bd62,.45,{metalness:.3});
-const blueGlow=new THREE.MeshStandardMaterial({color:0x54e5ff,emissive:0x138ec9,emissiveIntensity:2.2,roughness:.25});
-const purpleGlow=new THREE.MeshStandardMaterial({color:0xb77aff,emissive:0x7733dd,emissiveIntensity:2});
-const waterMat=new THREE.MeshStandardMaterial({color:0x4ac9ee,emissive:0x126c9b,emissiveIntensity:.45,transparent:true,opacity:.72,roughness:.2});
-function mesh(geo,material,x,y,z,parent=scene,cast=true){
- const o=new THREE.Mesh(geo,material);o.position.set(x,y,z);o.castShadow=cast;o.receiveShadow=true;parent.add(o);return o;
-}
-function groupAt(x,y,z){const g=new THREE.Group();g.position.set(x,y,z);scene.add(g);return g;}
+<div id="touchUI">
+  <div id="joyBase"><div id="joyKnob"></div></div>
+  <div class="tbtn" id="btnE">👆</div>
+  <div class="tbtn" id="btnJump">⬆️</div>
+</div>
 
-// Ground regions: central island plus four satellite islands.
-const islands=[
- {x:0,z:0,r:46,name:'الجزيرة الرئيسية'},
- {x:78,z:-8,r:24,name:'جزيرة القلعة'},
- {x:-78,z:-12,r:23,name:'جزيرة الغابة'},
- {x:5,z:-88,r:24,name:'جزيرة البلورات'},
- {x:-8,z:82,r:24,name:'جزيرة الشلال'}
-];
-function makeIsland(cx,cz,r){
- const g=groupAt(cx,0,cz);
- mesh(new THREE.CylinderGeometry(r,r*.76,12,20),rock,0,-6.1,0,g);
- mesh(new THREE.CylinderGeometry(r,r,.55,48),grass,0,-.28,0,g);
- // rugged underside boulders
- for(let i=0;i<22;i++){
-  const a=Math.random()*Math.PI*2, rr=r*(.55+Math.random()*.35);
-  const b=mesh(new THREE.DodecahedronGeometry(1+Math.random()*1.5,0),rock,Math.cos(a)*rr,-7-Math.random()*2,Math.sin(a)*rr,g);
-  b.scale.y=1.5;
- }
- return g;
-}
-islands.forEach(i=>makeIsland(i.x,i.z,i.r));
+<div id="overlay">
+  <div class="title">نيون <span class="pink">سيتي</span></div>
+  <div class="subtitle">NEON CITY · 2099</div>
+  <p class="desc">مدينة مستقبلية في قلب الليل... مطر، نيون، وسيارات طائرة فوق راسك. تجوّل بحرية، افتح باب النادي، شغّل الهولوغرام، اشتري مشروب طاقة، واكتشف كل ركن في المدينة 🌃</p>
+  <div class="controls">
+    <div><kbd>W A S D</kbd> المشي</div>
+    <div><kbd>Mouse</kbd> النظر حولك</div>
+    <div><kbd>Shift</kbd> الجري</div>
+    <div><kbd>Space</kbd> القفز</div>
+    <div><kbd>E</kbd> التفاعل مع الأشياء</div>
+    <div><kbd>M</kbd> كتم / تشغيل الصوت</div>
+  </div>
+  <button id="startBtn">ابدأ التجول 🚀</button>
+  <div class="foot">بعد الضغط على الزر، الماوس هيتحكم في النظر — Esc للإيقاف المؤقت</div>
+</div>
 
-// Walkable bridges, positioned between island edges.
-function bridge(x1,z1,x2,z2,width=8){
- const dx=x2-x1,dz=z2-z1,len=Math.hypot(dx,dz),angle=Math.atan2(dx,dz);
- const g=groupAt((x1+x2)/2,0,(z1+z2)/2);g.rotation.y=angle;
- mesh(new THREE.BoxGeometry(width,.55,len),wood,0,-.05,0,g);
- for(let z=-len/2+2;z<len/2;z+=4){
-  for(const s of [-1,1]){
-   mesh(new THREE.BoxGeometry(.35,1,.35),gold,s*(width/2+.35),.25,z,g);
-  }
- }
- return g;
-}
-bridge(39,0,55,-5,9);
-bridge(-39,-2,-56,-8,9);
-bridge(1,-43,3,-64,9);
-bridge(-2,43,-5,60,9);
-
-// A little stone path on main island
-const pathMat=mat(0xb9b39e);
-for(let i=0;i<24;i++){
- const z=23-i*2;
- const x=Math.sin(i*.28)*3;
- const p=mesh(new THREE.CylinderGeometry(1.2,1.35,.16,8),pathMat,x,.08,z);
- p.rotation.y=i*.35;
-}
-
-// Trees
-function tree(x,z,s=1,parent=scene){
- const g=new THREE.Group();g.position.set(x,0,z);g.scale.setScalar(s);parent.add(g);
- mesh(new THREE.CylinderGeometry(.22,.34,2.6,8),wood,0,1.3,0,g);
- for(let i=0;i<3;i++)mesh(new THREE.ConeGeometry(1.55-i*.2,2.6,9),i%2?leafA:leafB,0,2.2+i*.95,0,g);
-}
-for(let i=0;i<42;i++){
- const a=Math.random()*Math.PI*2,r=12+Math.random()*29;
- tree(Math.cos(a)*r,Math.sin(a)*r,.75+Math.random()*.55);
-}
-for(let i=0;i<24;i++){
- const a=Math.random()*Math.PI*2,r=5+Math.random()*15;
- tree(-78+Math.cos(a)*r,-12+Math.sin(a)*r,.8+Math.random()*.65);
-}
-
-// Castle island
-function tower(x,z,h=13){
- const t=mesh(new THREE.CylinderGeometry(2.3,2.8,h,12),mat(0xaaa9c4),x,h/2,z);
- mesh(new THREE.ConeGeometry(3.1,4,12),purpleGlow,x,h+2,z);
- mesh(new THREE.BoxGeometry(.7,2,.2),mat(0x342c55),x,h*.55,z-2.3);
-}
-mesh(new THREE.BoxGeometry(20,9,13),mat(0x9c9ab6),78,4.5,-8);
-mesh(new THREE.ConeGeometry(12,8,4),mat(0x56518d),78,13,-8).rotation.y=Math.PI/4;
-tower(69,-12,13);tower(87,-12,13);tower(69,-3,10);tower(87,-3,10);
-mesh(new THREE.BoxGeometry(5,7,.6),mat(0x44375e),78,3.5,-14);
-
-// Crystal cave island
-const caveRock=mesh(new THREE.DodecahedronGeometry(13,1),rock,5,5,-88);
-caveRock.scale.set(1.4,.8,1.15);
-for(let i=0;i<22;i++){
- const x=5+(Math.random()-.5)*28,z=-88+(Math.random()-.5)*27;
- const c=mesh(new THREE.OctahedronGeometry(.8+Math.random()*.9),i%2?blueGlow:purpleGlow,x,.8+Math.random()*1.5,z);
- c.scale.y=2.2;
-}
-
-// Waterfall island
-for(let i=0;i<3;i++){
- const x=-17+i*9;
- const fall=mesh(new THREE.BoxGeometry(2.4,13,.3),waterMat,x,-6,70+i*2);
- fall.rotation.z=(Math.random()-.5)*.1;
-}
-const pool=mesh(new THREE.CylinderGeometry(11,12,.6,32),waterMat,-8,.1,82);
-pool.scale.set(1,.4,1);
-
-// Ancient temple on forest island
-mesh(new THREE.BoxGeometry(15,1,12),stone,-78,.5,-12);
-for(let i=0;i<6;i++){
- const x=-84+i*2.4;
- mesh(new THREE.CylinderGeometry(.35,.45,7,10),gold,x,4,-17);
-}
-mesh(new THREE.BoxGeometry(17,1,2),stone,-78,7.5,-17);
-mesh(new THREE.ConeGeometry(9,5,4),purpleGlow,-78,11,-12).rotation.y=Math.PI/4;
-
-// Portal on main island
-const portal=groupAt(0,0,-31);
-const ring=mesh(new THREE.TorusGeometry(3.1,.28,16,64),purpleGlow,0,4,0,portal);
-mesh(new THREE.CircleGeometry(2.8,48),new THREE.MeshBasicMaterial({color:0x6845ca,transparent:true,opacity:.3,side:THREE.DoubleSide}),0,4,-.12,portal);
-for(const x of [-3.4,3.4]){
- mesh(new THREE.CylinderGeometry(.28,.4,8,10),gold,x,4,0,portal);
-}
-
-// Clouds and stars
-const cloudMat=new THREE.MeshStandardMaterial({color:0xffffff,transparent:true,opacity:.78});
-const clouds=[];
-function cloud(x,y,z){
- const g=groupAt(x,y,z);clouds.push(g);
- for(let i=0;i<7;i++){
-  const s=1.8+Math.random()*2;
-  const c=mesh(new THREE.SphereGeometry(s,12,10),cloudMat,(Math.random()-.5)*7,Math.random()*2,(Math.random()-.5)*4,g,false);
-  c.scale.y=.55;
- }
-}
-for(let i=0;i<28;i++)cloud((Math.random()-.5)*250,18+Math.random()*36,(Math.random()-.5)*250);
-const starGeo=new THREE.BufferGeometry(),starPos=[];
-for(let i=0;i<1200;i++)starPos.push((Math.random()-.5)*360,25+Math.random()*120,(Math.random()-.5)*360);
-starGeo.setAttribute('position',new THREE.Float32BufferAttribute(starPos,3));
-scene.add(new THREE.Points(starGeo,new THREE.PointsMaterial({color:0xffffff,size:.45,transparent:true,opacity:.8})));
-mesh(new THREE.SphereGeometry(6,24,24),new THREE.MeshBasicMaterial({color:0xffefc4}),-100,85,-150,false);
-
-// Character
-const player=new THREE.Group();scene.add(player);
-const skin=mat(0xe9bd9b),shirt=mat(0x3154a0),pants=mat(0x26314b),hair=mat(0x302238),shoe=mat(0x24202d);
-mesh(new THREE.CapsuleGeometry(.43,.72,5,10),shirt,0,1.45,0,player);
-mesh(new THREE.SphereGeometry(.39,20,16),skin,0,2.35,0,player);
-mesh(new THREE.SphereGeometry(.4,16,12,0,Math.PI*2,0,Math.PI*.55),hair,0,2.48,0,player);
-const face=mat(0x29253a);
-for(const s of [-1,1])mesh(new THREE.SphereGeometry(.045,10,8),face,s*.14,2.39,-.35,player);
-const arms=[],legs=[];
-for(const s of [-1,1]){
- const a=mesh(new THREE.CapsuleGeometry(.15,.58,4,8),shirt,s*.55,1.48,0,player);arms.push(a);
- const l=mesh(new THREE.CapsuleGeometry(.19,.65,4,8),pants,s*.23,.55,0,player);legs.push(l);
- mesh(new THREE.BoxGeometry(.38,.18,.55),shoe,s*.23,.12,-.12,player);
-}
-player.position.set(0,0,15);
-
-// Collectible crystals
-const collectibles=[];
-for(let i=0;i<8;i++){
- const a=i*Math.PI*2/8,r=8+(i%3)*4;
- const x=Math.cos(a)*r,z=Math.sin(a)*r-2;
- const c=mesh(new THREE.OctahedronGeometry(.55),i%2?blueGlow:purpleGlow,x,1.3,z);
- c.userData.baseY=1.3;collectibles.push({mesh:c,x,z,collected:false});
-}
-
-// Discoverable locations
-const discoveries=[
- {name:'القلعة العائمة',x:78,z:-8,desc:'وصلت إلى القلعة العائمة! أبراجها تحرس أسرار الجزر منذ زمن بعيد.'},
- {name:'غابة الأسرار',x:-78,z:-12,desc:'هذه الغابة موطن الأشجار القديمة، ويقال إن أصواتًا سحرية تسكنها.'},
- {name:'كهف البلورات',x:5,z:-88,desc:'اكتشفت كهف البلورات! تتوهج جدرانه بطاقة سحرية نادرة.'},
- {name:'شلال الأحلام',x:-8,z:82,desc:'مياه الشلال تنساب من حافة الجزيرة إلى أعماق السماء.'},
- {name:'البوابة القديمة',x:0,z:-31,desc:'بوابة غامضة تربط عالمك بأماكن لم تُكتشف بعد.'}
-];
-discoveries.forEach(d=>{
- const marker=mesh(new THREE.TorusGeometry(1.1,.12,8,24),gold,d.x,2.4,d.z);
- marker.rotation.x=Math.PI/2;d.marker=marker;d.discovered=false;
-});
-
-// Controls / movement
-const keys={};let playing=false,camYaw=0,camPitch=.22,velocityY=0,grounded=true,walkTime=0;
-let nearestAction=null,toastTimer=null;
-const prompt=document.getElementById('prompt');
-const toast=document.getElementById('toast');
-let crystalsFound=0,placesFound=0;
-addEventListener('keydown',e=>{keys[e.code]=true;if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();});
-addEventListener('keyup',e=>keys[e.code]=false);
-document.getElementById('startBtn').onclick=()=>{playing=true;document.getElementById('start').style.display='none';renderer.domElement.requestPointerLock();};
-renderer.domElement.addEventListener('click',()=>{if(playing&&document.pointerLockElement!==renderer.domElement)renderer.domElement.requestPointerLock();});
-addEventListener('mousemove',e=>{if(document.pointerLockElement===renderer.domElement){camYaw-=e.movementX*.0022;camPitch=Math.max(-.08,Math.min(.65,camPitch+e.movementY*.0015));}});
-function showToast(text){toast.textContent=text;toast.style.display='block';clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.style.display='none',3500);}
-function onWalkable(x,z){
- for(const i of islands)if(Math.hypot(x-i.x,z-i.z)<=i.r-1)return true;
- // bridge rectangular corridors
- const bridges=[
-  [39,0,55,-5,9],[ -39,-2,-56,-8,9],[1,-43,3,-64,9],[-2,43,-5,60,9]
- ];
- for(const b of bridges){
-  const [x1,z1,x2,z2,w]=b,dx=x2-x1,dz=z2-z1,l=Math.hypot(dx,dz);
-  const t=((x-x1)*dx+(z-z1)*dz)/(l*l);
-  if(t>=0&&t<=1){
-   const px=x1+t*dx,pz=z1+t*dz;
-   if(Math.hypot(x-px,z-pz)<w/2)return true;
-  }
- }
- return false;
-}
-function interact(){
- if(!nearestAction)return;
- if(nearestAction.type==='crystal'){
-  const c=nearestAction.item;
-  if(!c.collected){c.collected=true;c.mesh.visible=false;crystalsFound++;document.getElementById('crystalCount').textContent=crystalsFound+' / 8';showToast('💎 أحسنت! جمعت بلورة سحرية.');}
-  return;
- }
- const d=nearestAction.item;
- if(!d.discovered){d.discovered=true;placesFound++;document.getElementById('placeCount').textContent=placesFound+' / 5';}
- showToast('📍 '+d.name+'\n'+d.desc);
-}
-let eWasDown=false;
-function updatePlayer(dt){
- if(!playing)return;
- const forward=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0);
- const strafe=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0);
- const moving=forward!==0||strafe!==0;
- if(moving){
-  const len=Math.hypot(forward,strafe),f=forward/len,s=strafe/len;
-  // Camera-relative movement
-  const dx=(-Math.sin(camYaw)*f+Math.cos(camYaw)*s);
-  const dz=(-Math.cos(camYaw)*f-Math.sin(camYaw)*s);
-  const speed=(keys.ShiftLeft||keys.ShiftRight)?13:7.5;
-  const nx=player.position.x+dx*speed*dt,nz=player.position.z+dz*speed*dt;
-  if(onWalkable(nx,nz)){player.position.x=nx;player.position.z=nz;}
-  // Face the actual travel direction, smoothly
-  const target=Math.atan2(-dx,-dz);
-  const diff=Math.atan2(Math.sin(target-player.rotation.y),Math.cos(target-player.rotation.y));
-  player.rotation.y+=diff*Math.min(1,dt*11);
-  walkTime+=dt*(speed>8?13:9);
-  legs[0].rotation.x=Math.sin(walkTime)*.62;legs[1].rotation.x=-Math.sin(walkTime)*.62;
-  arms[0].rotation.x=-Math.sin(walkTime)*.48;arms[1].rotation.x=Math.sin(walkTime)*.48;
- }else{legs.forEach(l=>l.rotation.x*=.78);arms.forEach(a=>a.rotation.x*=.78);}
- if(keys.Space&&grounded){velocityY=9;grounded=false;}
- velocityY-=24*dt;player.position.y+=velocityY*dt;
- if(player.position.y<=0){player.position.y=0;velocityY=0;grounded=true;}
- // Find nearest interactive object
- nearestAction=null;let best=4.2;
- for(const c of collectibles)if(!c.collected){const d=Math.hypot(player.position.x-c.x,player.position.z-c.z);if(d<best){best=d;nearestAction={type:'crystal',item:c};}}
- for(const d of discoveries){const dist=Math.hypot(player.position.x-d.x,player.position.z-d.z);if(dist<best){best=dist;nearestAction={type:'place',item:d};}}
- if(nearestAction){
-  prompt.textContent=nearestAction.type==='crystal'?'💎 بلورة سحرية — اضغط E للجمع':'✨ '+nearestAction.item.name+' — اضغط E للاستكشاف';
- }else prompt.textContent='استكشف الجزر وابحث عن العلامات الذهبية ✨';
- if(keys.KeyE&&!eWasDown)interact();
- eWasDown=!!keys.KeyE;
-}
-function updateCamera(dt){
- const dist=9.5,h=Math.cos(camPitch)*dist;
- const desired=new THREE.Vector3(
-  player.position.x+Math.sin(camYaw)*h,
-  player.position.y+2.4+Math.sin(camPitch)*dist,
-  player.position.z+Math.cos(camYaw)*h
- );
- camera.position.lerp(desired,Math.min(1,dt*6));
- camera.lookAt(player.position.x,player.position.y+1.35,player.position.z);
-}
-function drawMap(){
- const c=document.getElementById('minimap'),ctx=c.getContext('2d'),w=c.width,h=c.height;
- ctx.clearRect(0,0,w,h);ctx.fillStyle='#14284b';ctx.fillRect(0,0,w,h);
- const scale=1.02,ox=w/2,oy=h/2;
- for(const i of islands){ctx.beginPath();ctx.arc(ox+i.x*scale,oy+i.z*scale,i.r*scale,0,Math.PI*2);ctx.fillStyle='#4d946e';ctx.fill();ctx.strokeStyle='#b7d9b7';ctx.lineWidth=2;ctx.stroke();}
- const line=(x1,z1,x2,z2)=>{ctx.beginPath();ctx.moveTo(ox+x1*scale,oy+z1*scale);ctx.lineTo(ox+x2*scale,oy+z2*scale);ctx.strokeStyle='#c7ae83';ctx.lineWidth=6;ctx.stroke();};
- line(39,0,55,-5);line(-39,-2,-56,-8);line(1,-43,3,-64);line(-2,43,-5,60);
- for(const d of discoveries){ctx.beginPath();ctx.arc(ox+d.x*scale,oy+d.z*scale,4,0,Math.PI*2);ctx.fillStyle=d.discovered?'#ffe17b':'#b88aff';ctx.fill();}
- ctx.beginPath();ctx.arc(ox+player.position.x*scale,oy+player.position.z*scale,5,0,Math.PI*2);ctx.fillStyle='#fff';ctx.fill();ctx.strokeStyle='#3be5ff';ctx.lineWidth=2;ctx.stroke();
-}
-const clock=new THREE.Clock();
-function animate(){
- requestAnimationFrame(animate);
- const dt=Math.min(clock.getDelta(),.04),t=clock.elapsedTime;
- updatePlayer(dt);updateCamera(dt);
- ring.rotation.z=Math.sin(t)*.1;
- clouds.forEach((c,i)=>{c.position.x+=dt*(.35+(i%3)*.12);if(c.position.x>160)c.position.x=-160;});
- collectibles.forEach((c,i)=>{if(!c.collected){c.mesh.rotation.y+=dt*1.2;c.mesh.position.y=c.mesh.userData.baseY+Math.sin(t*2+i)*.25;}});
- discoveries.forEach((d,i)=>{d.marker.rotation.z+=dt*.6;d.marker.position.y=2.4+Math.sin(t*2+i)*.25;});
- if(Math.floor(t*5)%2===0)drawMap();
- renderer.render(scene,camera);
-}
-animate();
-addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
-</script>
+<script type="module" src="./main.js"></script>
 </body>
 </html>
